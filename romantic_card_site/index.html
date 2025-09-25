@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Открытка — фон и сияющий текст</title>
+  <style>
+    :root{--accent:#e91e63}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;padding:0;overflow:hidden;font-family: "Segoe UI", "Helvetica Neue", sans-serif}
+
+    /* Фон-видео */
+    video.bg{
+      position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;display:block
+    }
+
+    /* Оверлей */
+    .overlay{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,0.18),rgba(0,0,0,0.18));z-index:-1}
+
+    /* Центр */
+    .center{position:relative;z-index:3;min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+
+    .btn{padding:16px 36px;border-radius:14px;border:0;cursor:pointer;background:rgba(255,255,255,0.92);color:var(--accent);font-weight:700;font-size:22px;box-shadow:0 10px 30px rgba(0,0,0,0.25)}
+    .btn:active{transform:translateY(1px)}
+
+    /* Текст */
+    .text-container{position:fixed;left:0;right:0;bottom:8%;z-index:3;text-align:center;color:#fff;font-size:28px}
+    .glow-text {
+      animation: glowPulse 3s ease-in-out infinite;
+      font-weight: bold;
+      margin: 8px 0;
+    }
+
+    @keyframes glowPulse {
+      0% {
+        text-shadow: 0 0 8px #ff80ab, 0 0 15px #ff4081, 0 0 25px #f50057;
+        transform: scale(1);
+      }
+      50% {
+        text-shadow: 0 0 15px #ffb6c1, 0 0 25px #ff69b4, 0 0 35px #ff1493;
+        transform: scale(1.05);
+      }
+      100% {
+        text-shadow: 0 0 8px #ff80ab, 0 0 15px #ff4081, 0 0 25px #f50057;
+        transform: scale(1);
+      }
+    }
+
+    /* Popup видео */
+    .popup{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);width:56%;max-width:900px;height:56vh;background:rgba(0,0,0,0.6);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,0.5);z-index:6;display:none;overflow:hidden;opacity:0;transition:opacity .35s ease,transform .35s ease}
+    .popup.show{display:block;opacity:1;transform:translate(-50%,-50%) scale(1)}
+    .popup video{width:100%;height:100%;object-fit:cover}
+    .close{position:absolute;right:12px;top:8px;font-size:26px;color:#fff;cursor:pointer;z-index:8;padding:6px}
+
+    /* Сердечки */
+    .heart {
+      position: fixed;
+      font-size: 22px;
+      color: pink;
+      animation: floatUp 4s ease-in forwards;
+      z-index: 5;
+      pointer-events: none;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-180px) scale(1.6); }
+    }
+
+    /* Отзывчивость */
+    @media (max-width:720px){
+      .popup{width:90%;height:48vh}
+      .text-container{font-size:20px}
+      .btn{font-size:18px;padding:12px 22px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Фон -->
+  <video class="bg" autoplay muted loop playsinline>
+    <source src="background.mp4.mp4" type="video/mp4">
+    Ваш браузер не поддерживает видео.
+  </video>
+  <div class="overlay" aria-hidden="true"></div>
+
+  <!-- Кнопка -->
+  <main class="center">
+    <button class="btn" id="openBtn">Тыкай ❤</button>
+  </main>
+
+  <!-- Текст -->
+  <div class="text-container">
+    <div class="glow-text" id="text1">Спасибо, что ты есть, Мира!</div>
+    <div class="glow-text" id="text2">Я люблю тебя 💖</div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup" id="popup">
+    <div class="close" id="closeBtn" aria-label="Закрыть">✖</div>
+    <video id="popupVideo" controls preload="metadata">
+      <source src="hotperly_2025-09-25-20-57-54_1758823074087.mp4" type="video/mp4">
+      Ваш браузер не поддерживает видео.
+    </video>
+  </div>
+
+  <script>
+    const openBtn = document.getElementById('openBtn');
+    const popup = document.getElementById('popup');
+    const closeBtn = document.getElementById('closeBtn');
+    const popupVideo = document.getElementById('popupVideo');
+
+    openBtn.addEventListener('click', () => {
+      popup.classList.add('show');
+      popup.style.display = 'block';
+      try { popupVideo.currentTime = 0; popupVideo.play().catch(()=>{}); } catch(e){}
+    });
+
+    function closePopup(){
+      try{ popupVideo.pause(); } catch(e){}
+      popup.classList.remove('show');
+      setTimeout(()=>{ popup.style.display = 'none'; }, 360);
+    }
+
+    closeBtn.addEventListener('click', closePopup);
+
+    window.addEventListener('click', (e)=>{
+      if(popup.style.display === 'block' && !popup.contains(e.target) && e.target !== openBtn){
+        closePopup();
+      }
+    });
+
+    const bgVideo = document.querySelector('video.bg');
+    bgVideo.addEventListener('error', ()=>{
+      console.warn('Фон-видео не загрузилось — проверьте, что background.mp4.mp4 лежит рядом с HTML.');
+      document.body.style.background = 'linear-gradient(135deg,#000428,#e65c8a)';
+      bgVideo.style.display = 'none';
+    });
+
+    // Эффект сердечек
+    function spawnHeart() {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "💖";
+      document.body.appendChild(heart);
+
+      const x = window.innerWidth/2 + (Math.random() * 120 - 60);
+      const y = window.innerHeight * 0.85;
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+
+      setTimeout(()=>heart.remove(),4000);
+    }
+
+    setInterval(spawnHeart, 3000);
+  </script>
+</body>
+</html>
